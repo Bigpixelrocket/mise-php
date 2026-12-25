@@ -1071,8 +1071,8 @@ class AutoreleaseConsumerTests(unittest.TestCase):
         self.assertLess(owner_pass, protected_workflow.index('re.fullmatch(r"autorelease/readiness-'))
 
     def test_only_the_gate_uses_pull_request_target_and_it_never_runs_pull_request_code(self):
-        # GitHub runs main's copy of a pull_request_target workflow, and blocks the
-        # event for every workflow the allow_protected_controls policy does not name.
+        # GitHub runs main's copy of a pull_request_target workflow. The
+        # allow_protected_controls policy names this one workflow and covers no other.
         workflows = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows"
         self.assertEqual(["protected-controls.yml"],
                          [path.name for path in workflows.glob("*.y*ml") if "pull_request_target" in path.read_text()])
