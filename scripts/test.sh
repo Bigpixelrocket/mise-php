@@ -37,6 +37,8 @@ export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:+$MISE_TRUSTED_CON
 export MISE_LOCKFILE=false
 
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mise-php-test.XXXXXX")"
+# mise gives the plugin the real install path, and the macOS temp folder is a symlink.
+TEMP_DIR="$(cd "$TEMP_DIR" && pwd -P)"
 SERVER_PID=""
 ORIGINAL_POLICY=""
 cleanup() {

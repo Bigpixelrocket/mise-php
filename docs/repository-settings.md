@@ -30,6 +30,13 @@ Required repository state:
   approval. The sole deterministic exception is a single `readiness/*.json`
   record authored by `github-actions[bot]` on the trusted consumer run's own
   branch, validated against the exact run that wrote it.
+- Create the `allow_protected_controls` Actions policy, which the configure
+  command below installs. GitHub blocks `pull_request_target` in public
+  repositories by default, which stops `Protected controls` with a startup
+  failure. The policy covers only `.github/workflows/protected-controls.yml`
+  and allows only `pull_request_target` and `workflow_dispatch`. Keep that
+  trigger: under `pull_request` a pull request would run its own copy of the
+  gate.
 - Bind the required checks to the GitHub Actions app, preventing another app
   from satisfying the same context name.
 - Enable squash merge, auto-merge, update branch, and automatic head-branch
