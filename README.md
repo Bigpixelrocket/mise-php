@@ -81,8 +81,16 @@ php = "8.4.5"
 `php-bin` sometimes rebuilds a published patch with a changed recipe and
 publishes it as a revision such as `8.4.5-1`. Listings show only the plain
 patch, and installing `8.4.5` picks its newest revision built for your
-platform: a revision without a Linux build is skipped on Linux. To pin one
-exact build, name the revision:
+platform: a revision without a Linux build is skipped on Linux.
+
+An installed `8.4.5` keeps its build, and mise reports no update for it.
+`mise install -f php@8.4.5` moves it to the newest revision but replaces the
+install folder, its `php.ini` and extensions you built yourself included. If you
+changed `php.ini`, use [these two commands](#phpini-and-extensions) instead,
+with your version in both: they copy the file first, then reinstall. Build your
+own extensions again afterwards.
+
+To pin one exact build, name the revision:
 
 ```toml
 [tools]
@@ -101,6 +109,12 @@ from the newest revision built for that platform:
 ```bash
 mise lock --platform macos-arm64,linux-x64,linux-arm64
 ```
+
+A lock entry for a plain patch goes out of date when `php-bin` rebuilds that
+patch: `mise install --locked` then stops with `Checksum mismatch`, and
+`mise lock` alone keeps the old entry. Delete the `tools.php` entries from
+`mise.lock` and run `mise lock` again. To keep the entry valid through later
+rebuilds, pin the exact revision, such as `8.4.5-1`.
 
 Platforms `php-bin` does not build, such as `macos-x64` and `windows-x64`, get
 no entry and do not stop the lock. mise also writes `linux-x64-musl` and
@@ -195,8 +209,8 @@ To keep a version's own settings through a reinstall, copy its `php.ini` out
 of the install folder first and name the copy in `MISE_PHP_CARRY_INI`:
 
 ```bash
-cp "$(mise where php@8.4.6)/bin/php.ini" /tmp/php-8.4.6.ini
-MISE_PHP_CARRY_INI=/tmp/php-8.4.6.ini mise install -f php@8.4.6
+cp "$(mise where php@8.4.6)/bin/php.ini" /tmp/php-8.4.6.ini &&
+  MISE_PHP_CARRY_INI=/tmp/php-8.4.6.ini mise install -f php@8.4.6
 ```
 
 The named file is carried forward exactly as another install's would be. When
