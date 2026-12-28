@@ -83,9 +83,12 @@ publishes it as a revision such as `8.4.5-1`. Listings show only the plain
 patch, and installing `8.4.5` picks its newest revision built for your
 platform: a revision without a Linux build is skipped on Linux.
 
-An installed `8.4.5` keeps its build, and mise reports no update for it. To move
-it to the newest revision, run `mise install -f php@8.4.5`, and
-[carry its `php.ini`](#phpini-and-extensions) to keep the settings you changed.
+An installed `8.4.5` keeps its build, and mise reports no update for it.
+`mise install -f php@8.4.5` moves it to the newest revision but replaces the
+install folder, its `php.ini` and extensions you built yourself included. If you
+changed `php.ini`, use [these two commands](#phpini-and-extensions) instead,
+with your version in both: they copy the file first, then reinstall. Build your
+own extensions again afterwards.
 
 To pin one exact build, name the revision:
 
