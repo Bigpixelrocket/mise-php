@@ -60,9 +60,14 @@ flowchart TD
   compare -- "No, record missing" --> ready
 ```
 
-Only maintained branches appear in `mise ls-remote` or resolve from a branch
-shorthand. An exact historical stable version may still install when its
-immutable `php-bin` release and checksum assets exist. New branch publication
+Maintained branches and branches that reached end of life appear in
+`mise ls-remote` and resolve from a branch shorthand; a branch newer than every
+maintained one does not. The snapshot names only the maintained branches: the
+plugin treats every other published branch older than the newest of them as
+ended, because `php-bin` never publishes a branch it does not maintain. An
+install from an ended branch says that the branch is no longer supported. An
+exact stable version installs while its immutable `php-bin` release and checksum
+assets exist. New branch publication
 waits for matching `php_bin_ready` and `mise_ready` records at exact commits.
 
 Failures and lifecycle transitions use one deduplicated GitHub issue per action
@@ -147,10 +152,10 @@ by design, while every protected control still cannot merge that way.
 `mise_ready` record agree at exact commits.
 
 End of life is the same path in reverse and equally unattended. The branch
-leaves the maintained set, so it stops appearing in `mise ls-remote` and stops
-resolving from a shorthand such as `php@8.2`. Nothing is removed: an exact
-published version such as `8.2.32` still installs, because its `php-bin`
-release and checksum assets are immutable.
+leaves the maintained set, so `php-bin` builds nothing more for it. Nothing is
+removed: its versions stay in `mise ls-remote`, a shorthand such as `php@8.2`
+resolves to the branch's last build, and an exact version such as `8.2.32` still
+installs, because the `php-bin` releases and checksum assets are immutable.
 
 Pause unattended mutation in the reviewed
 `php-bin/.github/autorelease-operator.json` control. Read-only capture and

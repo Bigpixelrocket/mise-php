@@ -3,7 +3,9 @@ local releases = require("releases")
 
 -- List each patch installable on this platform once, as its plain version,
 -- newest first. A patch whose releases carry no archive for this platform, such
--- as one published before php-bin built for Linux, is left out there. Rebuild
+-- as one published before php-bin built for Linux, is left out there. A branch
+-- that reached end of life stays listed, so its shorthand resolves to its last
+-- build; a branch newer than every maintained one is left out. Rebuild
 -- revisions such as 8.5.10-1 fold into 8.5.10; PreInstall resolves a plain
 -- version to its newest revision. mise keeps this order instead of sorting, so
 -- the list must be numeric: GitHub's publish order would let a late rebuild of
@@ -18,7 +20,7 @@ function PLUGIN:Available(_)
         local version = release.tag_name
 
         if releases.is_installable(release, target)
-            and releases.is_supported_version(version)
+            and (releases.is_supported_version(version) or releases.is_ended_version(version))
             and releases.parse_version(version) ~= nil
         then
             local plain = releases.plain_version(version)

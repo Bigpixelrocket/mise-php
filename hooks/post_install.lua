@@ -794,6 +794,12 @@ function PLUGIN:PostInstall(ctx)
 
     relocate_build_kit(root)
 
+    local version = root:match("([^/]+)$") or ""
+    if releases.is_ended_version(version) then
+        print("PHP " .. version:match("^%d+%.%d+") .. " is no longer supported: it gets no new builds"
+            .. " and no security fixes. Move to a newer branch when you can.")
+    end
+
     if file_exists(ini_path) then
         return
     end

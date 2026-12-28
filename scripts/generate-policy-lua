@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regenerates lib/policy.lua from support-snapshot.json so the Lua plugin
-# lists exactly the maintained branches without hardcoding them.
+# knows exactly the maintained branches without hardcoding them.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 {

@@ -137,6 +137,28 @@ function M.is_supported_version(version)
 end
 
 
+-- True when a version's branch has reached end of life: it is not maintained
+-- and is older than the newest maintained branch. php-bin publishes only
+-- branches it maintains, so such a release belongs to a branch that was
+-- maintained once. A branch newer than every maintained one is still ahead.
+function M.is_ended_version(version)
+    local key = M.parse_version(version)
+    if key == nil or M.is_supported_version(version) then
+        return false
+    end
+
+    for _, branch in ipairs(policy.maintained) do
+        local major, minor = branch:match("^(%d+)%.(%d+)$")
+        major, minor = tonumber(major), tonumber(minor)
+        if key.major < major or (key.major == major and key.minor < minor) then
+            return true
+        end
+    end
+
+    return false
+end
+
+
 function M.is_exact_stable_version(version)
     return version:match("^%d+%.%d+%.%d+$") ~= nil
         or version:match("^%d+%.%d+%.%d+%-[1-9]%d*$") ~= nil

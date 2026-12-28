@@ -29,10 +29,17 @@ the versions available right now.
 
 The plugin supports the maintained PHP branches recorded in
 [`support-snapshot.json`](support-snapshot.json), which tracks the accepted
-`php-bin` support policy automatically. Branches that have reached end of life
-are delisted, so they stop appearing in `mise ls-remote php` and stop resolving
-from a branch shorthand. Exact versions published before that point remain
-installable, because their `php-bin` releases are immutable.
+`php-bin` support policy automatically.
+
+When PHP ends support for a branch, `php-bin` stops building it, but its
+published versions stay in `mise ls-remote php`. A shorthand such as `php@8.2`
+then installs the last build of that branch, and the install says that the
+branch is no longer supported: it gets no more fixes, not even for security
+problems.
+
+The oldest branch with builds is PHP 8.2. There are none for PHP 8.1, 7.4, or
+older, because PHP had already ended support for them when `php-bin` published
+its first builds.
 
 Other operating systems and Intel Macs receive an explicit unsupported-target
 error. Older macOS releases cannot load the published binaries. On Linux,
