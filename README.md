@@ -38,7 +38,8 @@ branch is no longer supported: it gets no more fixes, not even for security
 problems.
 
 The oldest branch with builds is PHP 8.2. There are none for PHP 8.1, 7.4, or
-older, because PHP no longer fixes security problems in those branches.
+older, because PHP had already ended support for them when `php-bin` published
+its first builds.
 
 Other operating systems and Intel Macs receive an explicit unsupported-target
 error. Older macOS releases cannot load the published binaries. On Linux,

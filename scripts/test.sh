@@ -137,10 +137,12 @@ package_fixture() {
 }
 
 package_fixture 8.4.99 current
+package_fixture 7.4.100 current
 package_fixture 8.1.98 current
 package_fixture 8.1.99 current
 package_fixture 8.1.99-1 current
 package_fixture 8.5.0 current
+package_fixture 8.7.1 current
 package_fixture 9.0.1 current
 package_fixture 8.5.1 current
 package_fixture 8.5.1-1 shared demo_on:true demo_off:false demo_zend:false:zend
@@ -179,6 +181,7 @@ test "$(wc -l < "$ASSETS/sums/8.4.99/SHA256SUMS")" -eq 3
   {"tag": "8.1.99-1"},
   {"tag": "8.1.99"},
   {"tag": "8.1.98"},
+  {"tag": "8.7.1"},
   {"tag": "9.0.1"}
 ]
 JSON
@@ -219,12 +222,22 @@ mark_requests
 use_mise_home "$TEMP_DIR/mise"
 INSTALLS="$MISE_DATA_DIR/installs/php"
 
+# The fixture releases are fixed, so the maintained branches are too: the suite
+# also runs unattended on a snapshot that has just gained or lost a branch.
+# cleanup restores lib/policy.lua, so a failure cannot leave it mutated.
+ORIGINAL_POLICY="$(cat "$PROJECT_ROOT/lib/policy.lua")"
+maintain() {
+  printf 'return {\n    maintained = { %s },\n}\n' "$1" > "$PROJECT_ROOT/lib/policy.lua"
+}
+maintain '"8.3", "8.4", "8.5"'
+
 mise plugin link php "$PROJECT_ROOT"
 AVAILABLE_VERSIONS="$(mise ls-remote php)"
 grep -Fx "8.4.99" <<< "$AVAILABLE_VERSIONS"
 # A branch that reached end of life stays listed, and its shorthand resolves to
 # its last patch, while a plain "php" still means the newest maintained branch.
 grep -Fx "8.1.99" <<< "$AVAILABLE_VERSIONS"
+grep -Fx "7.4.100" <<< "$AVAILABLE_VERSIONS"
 test "$(mise latest php@8.1)" = "8.1.99"
 test "$(mise latest php)" = "8.5.3"
 
@@ -242,19 +255,19 @@ test "$(mise latest php@8.5)" = "8.5.3"
 
 # A branch newer than every maintained one is not listed until the snapshot
 # maintains it.
-if grep -Fx "9.0.1" <<< "$AVAILABLE_VERSIONS"; then
+if grep -E '^(8\.7|9\.0)\.' <<< "$AVAILABLE_VERSIONS"; then
   echo "Unmaintained future branch was unexpectedly listed." >&2
   exit 1
 fi
-# cleanup restores lib/policy.lua, so a failure mid-swap cannot leave it mutated.
-ORIGINAL_POLICY="$(cat "$PROJECT_ROOT/lib/policy.lua")"
-printf 'return {\n    maintained = { "8.4", "8.5", "9.0" },\n}\n' > "$PROJECT_ROOT/lib/policy.lua"
+maintain '"8.4", "8.5", "9.0"'
 FUTURE_VERSIONS="$(mise ls-remote php)"
+maintain '"8.3", "8.4", "8.5"'
 grep -Fx "9.0.1" <<< "$FUTURE_VERSIONS"
-# A branch that leaves the maintained set keeps every version it had.
+# A branch that leaves the maintained set keeps every version it had, and so
+# does one between two maintained branches.
 ENDED_VERSIONS="$(grep '^8\.3\.' <<< "$FUTURE_VERSIONS")"
 test "$ENDED_VERSIONS" = "$(grep '^8\.3\.' <<< "$AVAILABLE_VERSIONS")"
-printf '%s\n' "$ORIGINAL_POLICY" > "$PROJECT_ROOT/lib/policy.lua"
+grep -Fx "8.7.1" <<< "$FUTURE_VERSIONS"
 
 # A plain patch installs its newest published revision, and the new layout
 # gets a php.ini with its bundled extensions and a relocated build kit. The
@@ -918,6 +931,7 @@ if mise install php@8.4.99 > "$TEMP_DIR/bad-checksum.log" 2>&1; then
 fi
 grep -Eiq 'checksum|verification|hash' "$TEMP_DIR/bad-checksum.log"
 
+printf '%s\n' "$ORIGINAL_POLICY" > "$PROJECT_ROOT/lib/policy.lua"
 (
   cd "$PROJECT_ROOT"
   python3 -m unittest discover -s test -p 'test_*.py'
