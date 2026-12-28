@@ -83,13 +83,16 @@ publishes it as a revision such as `8.4.5-1`. Listings show only the plain
 patch, and installing `8.4.5` picks its newest revision built for your
 platform: a revision without a Linux build is skipped on Linux.
 
-An installed `8.4.5` keeps its build, and mise reports no update for it.
-`mise install -f php@8.4.5` moves it to the newest revision but replaces the
-install folder, its `php.ini` and extensions you built yourself included. If you
-changed `php.ini`, use [these two commands](#phpini-and-extensions) instead,
-with your version in both: they copy the file first, then reinstall. Build your
-own extensions again afterwards. If a `mise.lock` names the installed build,
-[refresh its entry](#after-a-rebuild) before you reinstall.
+An installed `8.4.5` keeps its build, and mise reports no update for it. Reinstall
+it to get the newest revision. mise removes the installed version first, with its
+`php.ini` and the extensions you built yourself, so follow this order:
+
+1. If a `mise.lock` has an entry for `8.4.5`, [refresh it](#after-a-rebuild).
+   Otherwise the reinstall can fail when the installed version is already gone.
+2. If you changed `php.ini`, use [these two commands](#phpini-and-extensions)
+   with your version in both. They copy the file, then reinstall.
+3. If you did not, run `mise install -f php@8.4.5`.
+4. Build your own extensions again.
 
 To pin one exact build, name the revision:
 
@@ -113,13 +116,15 @@ mise lock --platform macos-arm64,linux-x64,linux-arm64
 
 #### After a rebuild
 
-A lock entry for a plain patch such as `8.4.5` names one build. When `php-bin`
-rebuilds that patch, the plugin offers the new build and mise refuses it with
-`Checksum mismatch`, because the entry holds the old checksum. mise 2026.12.18
-does this for every install of that patch, mise 2026.11.8 only with `--locked`.
-`mise install -f` removes the installed version before it stops, so refresh the
-entry first. `mise lock` alone keeps it: delete the `tools.php` entries from
-`mise.lock`, then run `mise lock`.
+A lock entry for a plain patch such as `8.4.5` names one build for each platform.
+When `php-bin` publishes a newer build of that patch for your platform, the
+plugin offers the new build and mise refuses it with `Checksum mismatch`, because
+the entry holds the old checksum. mise 2026.12.18 does this for every install of
+that patch, mise 2026.11.8 only with `--locked`.
+
+`mise lock` alone keeps the old entry. Delete the `tools.php` entries from
+`mise.lock`, then run `mise lock` again, with the same `--platform` list if you
+used one. For the lockfile of your global config, run `mise lock --global`.
 
 To keep an entry valid through later rebuilds, pin the exact revision, such as
 `8.4.5-1`.
@@ -216,7 +221,9 @@ have starts from your newest *other* install of that branch, so edits made only
 in the reinstalled version are replaced.
 
 To keep a version's own settings through a reinstall, copy its `php.ini` out
-of the install folder first and name the copy in `MISE_PHP_CARRY_INI`:
+of the install folder first and name the copy in `MISE_PHP_CARRY_INI`. If a
+`mise.lock` has an entry for that version, [refresh it](#after-a-rebuild) before
+you start:
 
 ```bash
 cp "$(mise where php@8.4.6)/bin/php.ini" /tmp/php-8.4.6.ini &&
