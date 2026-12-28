@@ -3,12 +3,11 @@
 -- RUNTIME describes the machine mise runs on, except while mise writes a
 -- lockfile entry: then mise calls PreInstall with RUNTIME.osType and
 -- RUNTIME.archType set to that entry's platform, this machine's included, and
--- RUNTIME.envType set to nil. On a Linux host mise sets envType to "gnu" or
+-- RUNTIME.envType set to nil. mise loads this file before that, so HOST below
+-- always names this machine. On a Linux host mise sets envType to "gnu" or
 -- "musl", from its libc setting (MISE_LIBC) or its own detection, so a nil
 -- envType on Linux means a lockfile entry, which may be for another machine,
 -- and the host checks below never run for it.
-
-local cmd = require("cmd")
 
 local M = {}
 
@@ -101,34 +100,16 @@ local function assert_host_runs_glibc_binaries()
     end
 end
 
--- The machine mise runs on as "<os>-<arch>", in the names RUNTIME uses, or
--- nil when uname cannot tell.
-local function host()
-    local ok, output = pcall(cmd.exec, "uname -sm")
-    if not ok or type(output) ~= "string" then
-        return nil
-    end
-
-    local os_type, arch_type = output:match("^%s*(%S+)%s+(%S+)")
-    if os_type == nil then
-        return nil
-    end
-
-    return os_type:lower() .. "-" .. arch_type
+-- The platform RUNTIME names now, as "<os>-<arch>" with the names above. A name
+-- the tables do not list stays as it is, so two unsupported platforms differ.
+local function runtime_platform()
+    local os_type = tostring(RUNTIME.osType)
+    local arch_type = tostring(RUNTIME.archType)
+    return (OS_NAMES[os_type] or os_type) .. "-" .. (ARCH_NAMES[arch_type] or arch_type)
 end
 
--- True when RUNTIME names a platform other than the machine mise runs on,
--- which happens only while mise writes a lockfile entry for that platform.
-local function is_lockfile_target(os_type, arch_type)
-    local machine = host()
-    if machine == nil then
-        return false
-    end
-
-    local machine_os, machine_arch = machine:match("^(.-)%-(.+)$")
-    return OS_NAMES[machine_os] ~= OS_NAMES[os_type]
-        or ARCH_NAMES[machine_arch] ~= ARCH_NAMES[arch_type]
-end
+-- The machine mise runs on, read once while this file loads.
+local HOST = runtime_platform()
 
 -- The platform this hook works for: { suffix, label }. Raises an
 -- unsupported-target error for any other operating system or architecture,
@@ -138,26 +119,19 @@ end
 -- macOS or Windows, when it is not this machine. mise writes lockfile entries
 -- for those by default, and a plugin error would abort the whole lockfile, so
 -- PreInstall returns no archive for them and mise leaves them out.
---
--- A set envType always means this Linux host, never a lockfile entry. That
--- matters where RUNTIME and uname disagree on the host itself: a 32-bit ARM
--- mise reports archType "arm" on a 64-bit kernel whose uname says aarch64.
 function M.current()
-    local os_type = tostring(RUNTIME.osType)
-    local arch_type = tostring(RUNTIME.archType)
-    local os_name = OS_NAMES[os_type]
-    local arch_name = ARCH_NAMES[arch_type]
-    local target = os_name and arch_name and TARGETS[os_name .. "-" .. arch_name]
+    local name = runtime_platform()
+    local target = TARGETS[name]
 
     if target == nil then
-        if RUNTIME.envType == nil and is_lockfile_target(os_type, arch_type) then
+        if name ~= HOST then
             return nil
         end
-        error("php binaries are available only for " .. SUPPORTED
-            .. "; detected OS " .. os_type .. " and architecture " .. arch_type)
+        error("php binaries are available only for " .. SUPPORTED .. "; detected OS "
+            .. tostring(RUNTIME.osType) .. " and architecture " .. tostring(RUNTIME.archType))
     end
 
-    if os_name == "linux" then
+    if RUNTIME.osType == "linux" then
         assert_host_runs_glibc_binaries()
     end
 
