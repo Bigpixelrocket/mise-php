@@ -88,7 +88,8 @@ An installed `8.4.5` keeps its build, and mise reports no update for it.
 install folder, its `php.ini` and extensions you built yourself included. If you
 changed `php.ini`, use [these two commands](#phpini-and-extensions) instead,
 with your version in both: they copy the file first, then reinstall. Build your
-own extensions again afterwards.
+own extensions again afterwards. If a `mise.lock` names the installed build,
+[refresh its entry](#after-a-rebuild) before you reinstall.
 
 To pin one exact build, name the revision:
 
@@ -110,11 +111,20 @@ from the newest revision built for that platform:
 mise lock --platform macos-arm64,linux-x64,linux-arm64
 ```
 
-A lock entry for a plain patch goes out of date when `php-bin` rebuilds that
-patch: `mise install --locked` then stops with `Checksum mismatch`, and
-`mise lock` alone keeps the old entry. Delete the `tools.php` entries from
-`mise.lock` and run `mise lock` again. To keep the entry valid through later
-rebuilds, pin the exact revision, such as `8.4.5-1`.
+#### After a rebuild
+
+A lock entry for a plain patch such as `8.4.5` names one build. When `php-bin`
+rebuilds that patch, the plugin offers the new build and mise refuses it with
+`Checksum mismatch`, because the entry holds the old checksum. mise 2026.12.18
+does this for every install of that patch, mise 2026.11.8 only with `--locked`.
+`mise install -f` removes the installed version before it stops, so refresh the
+entry first. `mise lock` alone keeps it: delete the `tools.php` entries from
+`mise.lock`, then run `mise lock`.
+
+To keep an entry valid through later rebuilds, pin the exact revision, such as
+`8.4.5-1`.
+
+#### Platforms
 
 Platforms `php-bin` does not build, such as `macos-x64` and `windows-x64`, get
 no entry and do not stop the lock. mise also writes `linux-x64-musl` and
