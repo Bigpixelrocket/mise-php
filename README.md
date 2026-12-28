@@ -110,6 +110,12 @@ from the newest revision built for that platform:
 mise lock --platform macos-arm64,linux-x64,linux-arm64
 ```
 
+A lock entry for a plain patch goes out of date when `php-bin` rebuilds that
+patch: `mise install --locked` then stops with `Checksum mismatch`, and
+`mise lock` alone keeps the old entry. Delete the `tools.php` entries from
+`mise.lock` and run `mise lock` again. To keep the entry valid through later
+rebuilds, pin the exact revision, such as `8.4.5-1`.
+
 Platforms `php-bin` does not build, such as `macos-x64` and `windows-x64`, get
 no entry and do not stop the lock. mise also writes `linux-x64-musl` and
 `linux-arm64-musl` entries by default. It does not tell the plugin which libc
@@ -203,8 +209,8 @@ To keep a version's own settings through a reinstall, copy its `php.ini` out
 of the install folder first and name the copy in `MISE_PHP_CARRY_INI`:
 
 ```bash
-cp "$(mise where php@8.4.6)/bin/php.ini" /tmp/php-8.4.6.ini
-MISE_PHP_CARRY_INI=/tmp/php-8.4.6.ini mise install -f php@8.4.6
+cp "$(mise where php@8.4.6)/bin/php.ini" /tmp/php-8.4.6.ini &&
+  MISE_PHP_CARRY_INI=/tmp/php-8.4.6.ini mise install -f php@8.4.6
 ```
 
 The named file is carried forward exactly as another install's would be. When
