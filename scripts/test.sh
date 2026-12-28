@@ -493,10 +493,10 @@ done
 # build, so a copy of the plugin plays each machine: RUNTIME names that machine
 # while lib/platform.lua loads. It stays so for the install. For the lock,
 # RUNTIME is this host's again, because the version listing mise reads first
-# refuses such a machine and PreInstall would never run. The last pair shares
-# an operating system, and the plugin's tables name neither architecture, yet
-# the two must still differ.
-for entry in darwin:amd64:macos-x64:windows-x64 windows:amd64:windows-x64:macos-x64 \
+# refuses such a machine and PreInstall would never run. The last two
+# pairs differ only in names the plugin's tables do not list, an operating
+# system and an architecture, and must still count as different.
+for entry in darwin:amd64:macos-x64:windows-x64 windows:amd64:windows-x64:android-x64 \
   linux:x86:linux-x86:linux-riscv64; do
   IFS=: read -r machine_os machine_arch own_platform foreign_platform <<< "$entry"
   MACHINE="$TEMP_DIR/machine-$own_platform"
